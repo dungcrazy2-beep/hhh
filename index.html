@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>香港皇家大數據中心 - 六合彩精準分析系統</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0a192f;
+            --secondary: #112240;
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --text-main: #ccd6f6;
+            --text-muted: #8892b0;
+            --green: #25D366; /* WhatsApp Green */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+            background-color: var(--primary);
+            color: var(--text-main);
+            line-height: 1.6;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(212, 175, 55, 0.05), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(212, 175, 55, 0.05), transparent 25%);
+        }
+
+        /* Top Bar & Ticker */
+        .top-bar {
+            background: #020c1b;
+            color: var(--gold);
+            padding: 8px 0;
+            font-size: 0.9em;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+            display: flex;
+            overflow: hidden;
+        }
+        .ticker-wrap { width: 100%; white-space: nowrap; overflow: hidden; }
+        .ticker {
+            display: inline-block;
+            animation: ticker 25s linear infinite;
+            padding-left: 100%;
+        }
+        @keyframes ticker { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
+
+        /* Navbar */
+        header {
+            background: rgba(10, 25, 47, 0.95);
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .logo { font-size: 1.5em; font-weight: bold; color: var(--gold); display: flex; align-items: center; gap: 10px; }
+        .server-status { font-size: 0.9em; border: 1px solid #00aa00; color: #00aa00; padding: 5px 15px; border-radius: 20px; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 60px 0;
+            background: url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+            position: relative;
+            border-bottom: 2px solid var(--gold);
+        }
+        .hero::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(10, 25, 47, 0.85); }
+        .hero-content { position: relative; z-index: 1; }
+        .hero h1 { font-size: 3.5em; color: var(--gold); margin-bottom: 15px; letter-spacing: 2px; }
+        .hero p { font-size: 1.2em; max-width: 800px; margin: 0 auto 30px; color: var(--text-main); }
+        
+        .timer-box { background: rgba(0,0,0,0.6); display: inline-block; padding: 20px 40px; border-radius: 15px; border: 1px solid var(--gold); margin-bottom: 30px; box-shadow: 0 0 20px rgba(212,175,55,0.2); }
+        .timer-box h3 { color: var(--gold-light); margin-bottom: 15px; font-size: 1.1em; letter-spacing: 1px; }
+        .countdown { font-size: 2.5em; font-weight: bold; font-family: monospace; letter-spacing: 5px; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+        .countdown-labels { display: flex; justify-content: space-between; margin-top: 5px; color: #aaa; font-size: 0.8em; font-weight: bold; padding: 0 10px; }
+
+        /* Stats & Data Section */
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: -40px auto 50px; position: relative; z-index: 2; max-width: 1000px; }
+        .stat-card { background: var(--secondary); padding: 30px; border-radius: 15px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.05); }
+        .stat-card i { font-size: 2.5em; color: var(--gold); margin-bottom: 15px; }
+        .stat-num { font-size: 2em; font-weight: bold; color: white; margin-bottom: 5px; }
+        
+        /* Results Section */
+        .section-title { text-align: center; font-size: 2.5em; color: var(--gold); margin: 60px 0 30px; }
+        .result-panel { background: white; padding: 40px; border-radius: 20px; text-align: center; margin-bottom: 30px; color: #333; box-shadow: 0 0 30px rgba(212, 175, 55, 0.2); }
+        .result-header { border-bottom: 2px dashed #ccc; padding-bottom: 20px; margin-bottom: 30px; }
+        .result-header h2 { color: #0a192f; font-size: 1.8em; }
+        
+        /* Custom Balls */
+        .ball-container { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin: 20px 0; }
+        .ball { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2em; color: white; box-shadow: inset -5px -5px 10px rgba(0,0,0,0.3), 2px 5px 10px rgba(0,0,0,0.2); }
+        
+        /* Standard Mark Six Colors */
+        .red { background: radial-gradient(circle at 30% 30%, #ff7b7b, #e60000); }
+        .blue { background: radial-gradient(circle at 30% 30%, #4da6ff, #0066cc); }
+        .green { background: radial-gradient(circle at 30% 30%, #33cc33, #009900); }
+        
+        /* Mystery Paper Ball Style */
+        .mystery { 
+            background: #ffffff; 
+            color: #d4af37; 
+            border: 2px dashed #ccc; 
+            box-shadow: 2px 2px 8px rgba(0,0,0,0.1); 
+            font-size: 1.8em;
+            text-shadow: none;
+        }
+
+        .plus-sign { font-size: 40px; color: #999; line-height: 50px; }
+
+        /* Collaboration Info */
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 60px; margin-top: 50px; }
+        .info-box { background: var(--secondary); padding: 40px; border-radius: 15px; border-left: 5px solid var(--gold); }
+        .info-box h3 { color: var(--gold); font-size: 1.5em; margin-bottom: 20px; }
+        .info-box ul { list-style: none; }
+        .info-box li { margin-bottom: 15px; padding-left: 25px; position: relative; }
+        .info-box li::before { content: '✓'; color: var(--green); position: absolute; left: 0; font-weight: bold; }
+
+        /* FAQ Section */
+        .faq-container { max-width: 800px; margin: 0 auto 60px; }
+        .faq-item { background: var(--secondary); margin-bottom: 15px; border-radius: 10px; overflow: hidden; }
+        .faq-question { padding: 20px; font-weight: bold; cursor: pointer; display: flex; justify-content: space-between; color: var(--gold-light); }
+        .faq-answer { padding: 0 20px 20px; color: var(--text-muted); display: none; border-top: 1px solid rgba(255,255,255,0.05); margin-top: 10px; padding-top: 15px; }
+
+        /* Call to Action */
+        .cta-section { text-align: center; padding: 60px 0; background: linear-gradient(to right, rgba(10,25,47,1), rgba(212,175,55,0.2), rgba(10,25,47,1)); }
+        .btn-whatsapp { display: inline-flex; align-items: center; gap: 15px; padding: 20px 50px; background: var(--green); color: white; text-decoration: none; font-weight: bold; border-radius: 50px; font-size: 1.5em; transition: 0.3s; box-shadow: 0 10px 30px rgba(37, 211, 102, 0.4); }
+        .btn-whatsapp:hover { transform: translateY(-5px); background: #1ebe57; box-shadow: 0 15px 40px rgba(37, 211, 102, 0.6); }
+
+        footer { text-align: center; padding: 40px 20px; background: #020c1b; color: var(--text-muted); font-size: 0.9em; border-top: 1px solid rgba(255,255,255,0.1); }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.2em; }
+            .stats-grid, .info-grid { grid-template-columns: 1fr; }
+            .stats-grid { margin-top: 20px; }
+            .countdown { font-size: 1.8em; }
+            .btn-whatsapp { padding: 15px 30px; font-size: 1.2em; width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="ticker-wrap">
+            <div class="ticker">
+                📢 最新消息：恭喜內部會員於第 26/028 期成功命中頭獎！ | 📢 距離 17/03/2026 第26/029期截止投注時間越來越近，請及時聯繫客服獲取內部號碼！ | 📢 系統安全檢測完畢，SSL加密通道運行正常。
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="logo"><i class="fas fa-database"></i> 香港皇家數據庫</div>
+        <div class="server-status"><i class="fas fa-signal"></i> 系統在線</div>
+    </header>
+
+    <section class="hero">
+        <div class="container hero-content">
+            <h1>掌握先機 · 穩健投資</h1>
+            <p>我們結合「AI大數據算號系統」與「香港馬會內部核心渠道」，為高端投資者提供準確率高達 90% 的精準六合彩數據。不賣料，純合作！</p>
+            
+            <div class="timer-box">
+                <h3><i class="far fa-clock"></i> 距離 17/03 (星期二) 截止投注 (HKT 21:15) 還有：</h3>
+                <div class="countdown" id="real-countdown">計算中...</div>
+                <div class="countdown-labels">
+                    <span>天 (Days)</span>
+                    <span>時 (Hrs)</span>
+                    <span>分 (Mins)</span>
+                    <span>秒 (Secs)</span>
+                </div>
+            </div>
+
+            <br>
+            <a href="https://wa.me/85259865784" class="btn-whatsapp" target="_blank">
+                <i class="fab fa-whatsapp"></i> 立即獲取本期內幕號碼
+            </a>
+            <p style="margin-top: 15px; font-size: 0.9em; color: #aaa;">*名額有限，先到先得。中獎後自覺五五分成。</p>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-chart-line"></i>
+                <div class="stat-num">92.8%</div>
+                <div class="stat-desc">歷史平均命中率</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <div class="stat-num">1,200+</div>
+                <div class="stat-desc">活躍合作夥伴</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-shield-alt"></i>
+                <div class="stat-num">100%</div>
+                <div class="stat-desc">隱私安全保障</div>
+            </div>
+        </div>
+
+        <h2 class="section-title">最新開獎戰績展示 <i class="fas fa-check-circle" style="color: #25D366; font-size: 0.8em;"></i></h2>
+        <div class="result-panel">
+            <div class="result-header">
+                <h2>香港六合彩 第 26/028 期</h2>
+                <p style="color: #666; font-size: 1.1em; margin-top: 5px;">
+                    歷史開獎回顧 - <strong style="color: #00aa00;">內部數據對應成功</strong>
+                </p>
+            </div>
+            
+            <h4 style="color: #003399; margin-bottom: 10px;">內部提供號碼核對：</h4>
+            <div class="ball-container">
+                <div class="ball red">07</div>
+                <div class="ball red">13</div>
+                <div class="ball blue">14</div>
+                <div class="ball green">16</div>
+                <div class="ball blue">26</div>
+                <div class="ball red">30</div>
+                <div class="plus-sign">+</div>
+                <div class="ball red">34</div>
+            </div>
+            
+            <div style="margin-top: 20px; padding: 15px; background: #f8fcf8; border: 1px solid #c3e6cb; border-radius: 10px; color: #155724; display: inline-block;">
+                <h3 style="margin: 0;"><i class="fas fa-trophy" style="color: #ffc107;"></i> 恭喜本期合作夥伴成功命中頭獎！</h3>
+                <p style="margin: 5px 0 0;">請中獎會員及時聯繫財務結算 50% 分成利潤。</p>
+            </div>
+        </div>
+
+        <h2 class="section-title">下期核心預測數據 <i class="fas fa-lock" style="color: #d4af37; font-size: 0.8em;"></i></h2>
+        <div class="result-panel" style="background: linear-gradient(to bottom, #ffffff, #f0f4f8); border: 2px solid #d4af37;">
+            <div class="result-header">
+                <h2 style="color: #d4af37;">香港六合彩 第 26/029 期</h2>
+                <p style="color: #333; font-weight: bold; font-size: 1.2em; margin-top: 5px;">
+                    開獎日期：2026年03月17日 (星期二)
+                </p>
+            </div>
+            
+            <h4 style="color: #e60000; margin-bottom: 10px; font-weight: bold;"><i class="fas fa-user-secret"></i> 內部預測號碼已密封：</h4>
+            <div class="ball-container">
+                <div class="ball mystery">?</div>
+                <div class="ball mystery">?</div>
+                <div class="ball mystery">?</div>
+                <div class="ball mystery">?</div>
+                <div class="ball mystery">?</div>
+                <div class="ball mystery">?</div>
+                <div class="plus-sign">+</div>
+                <div class="ball mystery" style="border-color: #e60000; color: #e60000;">?</div>
+            </div>
+            
+            <div style="margin-top: 30px; padding: 15px; background: #fff3cd; border: 1px solid #ffeeba; border-radius: 10px; color: #856404; display: inline-block;">
+                <h3 style="margin: 0;"><i class="fas fa-hourglass-half"></i> 數據已鎖定，拒絕公開展示！</h3>
+                <p style="margin: 5px 0 0; color: #666;">（為保障合作夥伴利益，完整精準注單請點擊下方按鈕聯繫客服獲取）</p>
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-box">
+                <h3><i class="fas fa-cogs"></i> 我們的核心優勢</h3>
+                <ul>
+                    <li><strong>獨家算號引擎：</strong> 斥巨資引進超級計算機進行概率模擬。</li>
+                    <li><strong>內部信息核實：</strong> 結合特殊渠道進行雙重驗證，過濾干擾號碼。</li>
+                    <li><strong>免費透漏驗證：</strong> 首次合作直接給定一期號碼，開獎後自行核對。</li>
+                    <li><strong>無前期費用：</strong> 絕不以任何名目收取會費、資料費、保密費。</li>
+                </ul>
+            </div>
+            <div class="info-box">
+                <h3><i class="fas fa-handshake"></i> 合作流程與規則</h3>
+                <ul>
+                    <li><strong>添加客服：</strong> 點擊按鈕添加 WhatsApp 專屬接待。</li>
+                    <li><strong>獲取指令：</strong> 領取當期精準號碼（正碼+特碼）。</li>
+                    <li><strong>自行下注：</strong> 您在自己熟悉的正規渠道進行投注。</li>
+                    <li><strong>誠信分成：</strong> 派彩後，扣除本金，純利潤嚴格按 <strong>50% : 50%</strong> 結算給本中心。</li>
+                </ul>
+            </div>
+        </div>
+
+        <h2 class="section-title">常見問題 (FAQ)</h2>
+        <div class="faq-container">
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>1. 既然你們號碼那麼準，為什麼不自己買，還要分享出來？</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    這是最常見的問題。首先，香港馬會對單一賬戶及單一 IP 的下注金額和頻率有嚴格的風控限制。如果我們集中大資金自己買，極易被封控並取消獎金。因此，我們採取「化整為零」的策略，將號碼分散給各地的合作夥伴，突破資金限制，從而獲取更龐大的利潤。大家互利共贏。
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>2. 首次合作真的免費嗎？中途會不會收費？</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    絕對免費。我們深知網絡上騙局眾多，因此我們採用最直接的實力證明：直接給您號碼。您不需要交任何保證金。只有在您確確實實拿到獎金後，才將利潤分給我們。如果您不中獎，您沒有任何損失，我們也一分錢拿不到。
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>3. 如果我中獎了但不給你們分成會怎樣？</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    我們採用誠信合作機制。如果您首次中獎後違約拒絕分成，您的 WhatsApp 號碼、IP 地址將被列入我們的系統黑名單，永久失去後續合作的機會。聰明人都知道，為了一次短利而放棄長期的財富密碼是不明智的。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="cta-section">
+        <div class="container">
+            <h2 style="color: var(--gold); font-size: 2.5em; margin-bottom: 20px;">下期核心數據已準備完畢</h2>
+            <p style="font-size: 1.2em; margin-bottom: 30px;">機會只留給果斷的人。立即添加客服，領取您的專屬盈利計劃。</p>
+            <a href="https://wa.me/85259865784" class="btn-whatsapp" target="_blank">
+                <i class="fab fa-whatsapp"></i> 點擊聯繫 WhatsApp 客服
+            </a>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 香港皇家大數據預測中心 版權所有 | HK Royal Data Center</p>
+        <p style="margin-top: 10px; opacity: 0.5;">聲明：本網站數據僅供學術研究及統計分析參考，不構成任何博彩誘導。請用戶遵守當地法律法規，理智投資。</p>
+    </footer>
+
+    <script>
+        // --- REAL TIME COUNTDOWN LOGIC (HKT TIMEZONE) ---
+        function updateRealTimer() {
+            // Target Date: 17/03/2026 21:15:00 Hong Kong Time (UTC+8)
+            const targetDate = new Date("2026-03-17T21:15:00+08:00").getTime();
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+            const countdownEl = document.getElementById('real-countdown');
+
+            if (distance < 0) {
+                countdownEl.innerText = "本期投注已截止 / 開獎中";
+                countdownEl.style.color = "#ff4d4d"; 
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            const format = (n) => n.toString().padStart(2, '0');
+            countdownEl.innerText = `${format(days)} : ${format(hours)} : ${format(minutes)} : ${format(seconds)}`;
+        }
+        
+        setInterval(updateRealTimer, 1000);
+        updateRealTimer();
+
+        // --- Simple FAQ Accordion ---
+        function toggleFaq(element) {
+            const answer = element.nextElementSibling;
+            const icon = element.querySelector('i');
+            const allAnswers = document.querySelectorAll('.faq-answer');
+            const allIcons = document.querySelectorAll('.faq-question i');
+
+            if (answer.style.display === 'block') {
+                answer.style.display = 'none';
+                icon.className = 'fas fa-chevron-down';
+            } else {
+                allAnswers.forEach(ans => ans.style.display = 'none');
+                allIcons.forEach(ic => ic.className = 'fas fa-chevron-down');
+                answer.style.display = 'block';
+                icon.className = 'fas fa-chevron-up';
+            }
+        }
+    </script>
+</body>
+</html>
